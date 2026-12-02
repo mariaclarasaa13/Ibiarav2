@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ybyrá — Patch 2.2.2</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#152c20;color:#f8f1dc;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:16px;display:flex;flex-direction:column;justify-content:space-between}.row{display:flex;justify-content:space-between;gap:10px}.panel{background:#10291fe8;border:1px solid #d9c27c88;border-radius:13px;padding:10px 14px;box-shadow:0 4px 16px #0005;font-size:12px;line-height:1.6}.brand b{font: bold 25px Georgia;letter-spacing:3px;color:#f0d58e}.brand small{display:block;letter-spacing:1px}.stats{min-width:190px}.stats b,.mission b{color:#f0d58e}.meter{height:7px;background:#425a47;border-radius:8px;overflow:hidden;margin:3px 0}.meter i{display:block;height:100%;background:#d8b95d;width:100%}.bottom{align-items:end}.mission{max-width:320px}.controls{max-width:300px}
+#toast{position:absolute;top:18%;left:50%;transform:translate(-50%,-8px);opacity:0;transition:.2s;background:#10291fef;border:1px solid #e5c875;border-radius:12px;padding:12px 18px;text-align:center;font-size:13px}#toast.show{opacity:1;transform:translate(-50%,0)}
+#start{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(120deg,#0e281eee,#214d35dd)}.card{max-width:680px;width:100%;background:#f3efdf;color:#203a2b;border:4px solid #d9c17e;border-radius:24px;padding:clamp(22px,4vw,42px);text-align:center}.card h1{font: bold clamp(36px,7vw,60px) Georgia;letter-spacing:5px;color:#27543b;margin:4px}.eyebrow{font-size:11px;letter-spacing:2px;color:#896b37}.card p{line-height:1.55}.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px}.choices button,#play{border:2px solid #809b73;border-radius:12px;padding:12px 18px;background:#e5eddd;color:#244532;font-weight:bold;cursor:pointer}.choices .active{background:#28553b;color:white}#play{background:#b77d37;color:white;border:0;padding:14px 30px}.version{font-size:11px;color:#617365}#prompt{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);background:#10291fee;border:1px solid #e4c878;border-radius:10px;padding:10px 14px;display:none;font-size:13px}
+@media(max-width:600px){#hud{padding:8px}.panel{padding:7px 9px}.brand b{font-size:20px}.stats{min-width:145px}.mission,.controls{font-size:10px;max-width:48%}}
+
+#start{background:radial-gradient(ellipse at 50% 20%,#426d48dd 0%,#183b2ddd 55%,#0b2119f2 100%);overflow:auto}
+.menu-wrap{width:min(900px,96vw);max-height:94vh;overflow:auto;padding:clamp(18px,3vw,34px);border:1px solid #d9c17e88;border-radius:28px;background:linear-gradient(145deg,#f4f0df 0%,#e9e2ca 100%);color:#203a2b;box-shadow:0 24px 80px #0008;position:relative}
+.menu-top,.menu-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:10px;letter-spacing:1.5px;color:#71806a}
+.menu-hero{text-align:center;padding:18px 5% 10px;position:relative}
+.sigil{font-size:30px;color:#b8893e;text-shadow:0 2px 10px #b8893e55}
+.menu-hero h1{font: bold clamp(52px,9vw,82px) Georgia;letter-spacing:10px;color:#24543a;margin:0;text-shadow:0 3px #c7b47c}
+.tagline{letter-spacing:5px;font-size:12px;font-weight:bold;color:#a06d32;margin-top:2px}
+.story{max-width:660px;margin:18px auto 8px;line-height:1.65;font-size:15px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.menu-box{background:#fffdf4;border:1px solid #d7cba6;border-radius:16px;padding:16px}
+.menu-box h2{font-size:12px;letter-spacing:1.3px;color:#8b6a35;margin:0 0 8px}
+.menu-box p{font-size:13px;line-height:1.55;margin:5px 0 12px}
+.mission-chips{display:flex;gap:6px;flex-wrap:wrap}.mission-chips span{background:#e5eddd;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:bold;color:#31563d}
+.menu-box .choices{margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr}
+.menu-box .choices button{padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+.menu-box .choices small{font-size:10px;font-weight:normal}
+.howto{font-size:11px;line-height:1.7;letter-spacing:0}
+#play{font-size:13px;letter-spacing:.5px;border-radius:30px;padding:15px 24px;box-shadow:0 5px 0 #82572d;transition:transform .15s}
+#play:hover{transform:translateY(-2px)}
+.version{text-align:center;margin-top:18px}
+#combatButtons{position:absolute;right:18px;bottom:105px;display:flex;gap:9px;pointer-events:auto}
+#combatButtons button{border:2px solid #e5ca7b;background:#173b2beF;color:#fff4d5;border-radius:50%;width:66px;height:66px;font-weight:bold;font-size:12px;box-shadow:0 4px 14px #0008;touch-action:manipulation;cursor:pointer}
+#combatButtons button:active{transform:scale(.92);background:#a66e31}
+#combatButtons button span{display:block;font-size:19px}
+@media(max-width:650px){.menu-grid{grid-template-columns:1fr}.menu-wrap{max-height:98vh;padding:16px}.story{font-size:13px}.menu-top{font-size:8px}#combatButtons{right:10px;bottom:92px;gap:6px}#combatButtons button{width:56px;height:56px;font-size:10px}.controls{max-width:45%}}
+</style></head><body><div id="game"></div>
+<div id="hud" hidden><div class="row"><div class="panel brand"><b>YBYRÁ</b><small>OS GUARDIÕES DA MATA · PATCH 2.2.2</small></div><div class="panel stats"><b id="heroName">Jupira</b><br>Vida <span id="hpText">100</span><div class="meter"><i id="hp"></i></div>Selos <span id="sealText">0/3</span> · Inimigos <span id="enemyText">4</span></div></div>
+<div class="row bottom"><div class="panel controls">WASD / setas: mover<br>Espaço: pular · Shift: esquivar<br>J / botão ⚔: atacar · K / botão ✦: poder<br>E: libertar o Saci após vencer o Caçador</div><div class="panel mission"><b>MISSÃO: RESGATAR AS ENTIDADES</b><br>OBJETIVO: LIBERTAR O SACI<br>Encontre os 3 selos, vença os capangas e derrote o Caçador que mantém a entidade presa.</div></div><div id="prompt">Aproxime-se da prisão e pressione E ou RESGATE para libertar o Saci</div><div id="toast"></div><div id="combatButtons" hidden><button id="attackBtn"><span>⚔</span>ATACAR J</button><button id="skillBtn"><span>✦</span>PODER K</button><button id="rescueBtn"><span>♡</span>RESGATE E</button></div></div>
+<div id="start"><div class="menu-wrap"><div class="menu-top"><span>UMA AVENTURA PELO FOLCLORE BRASILEIRO</span><span>CAPÍTULO I · A FLORESTA</span></div><div class="menu-hero"><div class="sigil">✺</div><div class="eyebrow">QUANDO A MATA CHAMA, OS GUARDIÕES RESPONDEM</div><h1>YBYRÁ</h1><div class="tagline">OS GUARDIÕES DA MATA</div><p class="story">As entidades que protegem os biomas foram capturadas pelo Caçador. Jupira e Arani precisam atravessar a floresta, enfrentar seus capangas e libertar cada guardião antes que o equilíbrio da natureza desapareça.</p></div><div class="menu-grid"><section class="menu-box"><h2>SUA PRIMEIRA JORNADA</h2><p>O Saci está preso nesta floresta. Encontre os três selos mágicos, derrote os invasores e enfrente o Caçador para abrir a prisão.</p><div class="mission-chips"><span>01 · Explorar</span><span>02 · Combater</span><span>03 · Libertar</span></div></section><section class="menu-box"><h2>ESCOLHA SUA GUARDIÃ</h2><div class="choices"><button class="active" data-hero="Jupira">🌿 JUPIRA <small>Agilidade e esquiva</small></button><button data-hero="Arani">🍃 ARANI <small>Pulso da mata</small></button></div></section></div><div class="menu-bottom"><div class="howto"><b>CONTROLES</b><br>WASD / setas: mover · Espaço: pular · Shift: esquivar<br>J: atacar · K: habilidade especial · E: libertar</div><button id="play">COMEÇAR A AVENTURA <span>➜</span></button></div><div class="version">PATCH 2.2.2 · CAPÍTULO I: O RESGATE DO SACI · PROTÓTIPO 3D</div></div></div>
+<!-- Histórico de versões: 1.0.0 Pixel Art; 2.0.0 migração para 3D; 2.1.0 combate inicial; 2.1.1 movimento e obstáculos; 2.2.0 trilha e resgate; 2.2.1 introdução narrativa; 2.2.2 botões clicáveis, inimigos perseguem o jogador, mira assistida e efeito visual de golpe. -->
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9dbb9a);scene.fog=new THREE.Fog(0x9dbb9a,30,95);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f2d9,0x354b31,2));let sun=new THREE.DirectionalLight(0xffe8bd,2.4);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}), bark=mat(0x59402c),leaf=[mat(0x1f5035),mat(0x2f6841),mat(0x477b48),mat(0x679052)],stone=mat(0x777b68),gold=mat(0xe8c66c);
+let floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x486f43));floor.rotation.x=-Math.PI/2;floor.position.y=-.15;floor.receiveShadow=true;scene.add(floor);
+// Meandering dirt trail
+// Trilha de terra plana (não é um tubo): faixa larga e sinuosa sobre o chão.
+const trailShape=new THREE.Shape();
+trailShape.moveTo(-2.1,16); trailShape.quadraticCurveTo(-1.8,7,-.8,1);
+trailShape.quadraticCurveTo(1.8,-7,.5,-13); trailShape.quadraticCurveTo(-1.7,-23,.2,-31);
+trailShape.quadraticCurveTo(1.1,-36,1.8,-42); trailShape.lineTo(-1.8,-42);
+trailShape.quadraticCurveTo(-2.7,-35,-2.2,-30); trailShape.quadraticCurveTo(-.9,-22,-2.3,-13);
+trailShape.quadraticCurveTo(-3.6,-6,-2.5,1); trailShape.quadraticCurveTo(-3.2,8,-3.1,16);
+const trail=new THREE.Mesh(new THREE.ShapeGeometry(trailShape,48),mat(0x967c53));
+trail.rotation.x=-Math.PI/2; trail.position.y=-.105; trail.receiveShadow=true; scene.add(trail);
+// Floresta com mais camadas, textura de solo, raízes, cipós e vegetação variada
+function makeGroundTexture(){
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#536f43';g.fillRect(0,0,512,512);
+ for(let i=0;i<5200;i++){let x=Math.random()*512,y=Math.random()*512,r=Math.random()*2.6;g.fillStyle=['rgba(24,48,26,.20)','rgba(155,132,83,.19)','rgba(188,174,119,.10)','rgba(20,59,35,.22)'][i%4];g.beginPath();g.ellipse(x,y,r*1.8,r,Math.random()*3.14,0,Math.PI*2);g.fill()}
+ for(let i=0;i<90;i++){let x=Math.random()*512,y=Math.random()*512;g.strokeStyle='rgba(35,76,39,.35)';g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.random()*18-9,y+Math.random()*24);g.stroke()}
+ let tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(12,12);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+const soilMat=new THREE.MeshStandardMaterial({map:makeGroundTexture(),roughness:1});floor.material=soilMat;
+function tree(x,z,s){let g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.4*s,4.8*s,10),bark);trunk.position.y=2.2*s;trunk.castShadow=true;trunk.receiveShadow=true;g.add(trunk);
+ for(let j=0;j<4;j++){let br=new THREE.Mesh(new THREE.CylinderGeometry(.06*s,.13*s,2.1*s,7),bark);br.position.set((j-1.5)*.4*s,3.3*s,(j%2-.5)*.4*s);br.rotation.z=(j-1.5)*-.28;br.rotation.x=(j%2-.5)*.35;g.add(br)}
+ for(let j=0;j<6;j++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.95+Math.random()*.55)*s,2),leaf[(Math.random()*4)|0]);crown.position.set((Math.random()-.5)*1.65*s,(4.0+j*.22)*s,(Math.random()-.5)*1.5*s);crown.scale.set(1.15,.8,1);crown.castShadow=true;g.add(crown)}
+ for(let side of [-1,1]){let root=new THREE.Mesh(new THREE.CylinderGeometry(.05*s,.25*s,1.9*s,7),bark);root.position.set(side*.48*s,.16*s,.05);root.rotation.z=side*.8;g.add(root)}
+ g.position.set(x,0,z);scene.add(g)}
+for(let z=-58;z<27;z+=4.2)for(let side of [-1,1])tree(side*(5.5+Math.random()*12),z+(Math.random()-.5)*3,.72+Math.random()*.86);
+for(let i=0;i<110;i++){let x=(Math.random()-.5)*34,z=(Math.random()-.5)*82;let fern=new THREE.Group();for(let j=0;j<7;j++){let f=new THREE.Mesh(new THREE.ConeGeometry(.12,.8+Math.random()*.55,5),leaf[(Math.random()*4)|0]);f.position.set((j-3)*.12,.38,0);f.rotation.z=(j-3)*-.22;fern.add(f)}fern.position.set(x,0,z);scene.add(fern)}
+for(let i=0;i<45;i++){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.3+Math.random()*.8,1),stone);rock.position.set((Math.random()-.5)*34,.08,(Math.random()-.5)*82);rock.scale.y=.45+Math.random()*.25;rock.castShadow=true;scene.add(rock)}
+// Cipós pendentes no dossel
+for(let i=0;i<17;i++){let x=(Math.random()-.5)*24,z=-55+Math.random()*75;let curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,7,z),new THREE.Vector3(x+.35,5,z+.1),new THREE.Vector3(x-.25,3.3,z+.25)]);let vine=new THREE.Mesh(new THREE.TubeGeometry(curve,12,.035,5,false),mat(0x345c32));scene.add(vine)}
+// Pequeno riacho lateral e pedras de margem
+let water=new THREE.Mesh(new THREE.PlaneGeometry(3.5,58),new THREE.MeshStandardMaterial({color:0x4d8c8e,roughness:.22,metalness:.08,transparent:true,opacity:.82}));water.rotation.x=-Math.PI/2;water.position.set(9,-.025,-13);scene.add(water);
+for(let i=0;i<18;i++){let peb=new THREE.Mesh(new THREE.DodecahedronGeometry(.18+Math.random()*.22,0),stone);peb.position.set(7.1+Math.random()*4,.02,-39+Math.random()*52);peb.scale.y=.45;scene.add(peb)}
+// Guardiãs: design original estilizado, com adornos tecidos, pinturas geométricas discretas e cabelos trançados.
+// Não representa um povo específico: povos indígenas do Brasil têm culturas e aparências diversas.
+let hero='Jupira',player=new THREE.Group();scene.add(player);let rig={};
+function buildHero(){while(player.children.length)player.remove(player.children[0]);const skin=mat(0x8f6049),hair=mat(0x211914),fabric=mat(hero==='Jupira'?0x315c43:0x8d5639),woven=mat(0xd0ad65),paint=mat(0xe5d6b3),beads=mat(0xd69b4e);
+ function part(geo,m,x,y,z,parent=player){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+ rig.torso=part(new THREE.CapsuleGeometry(.32,.62,6,10),fabric,0,1.26,0);rig.head=part(new THREE.SphereGeometry(.31,18,14),skin,0,2.02,0);
+ // Cabelo comprido e duas tranças laterais
+ part(new THREE.SphereGeometry(.34,18,12,0,Math.PI*2,0,Math.PI*.68),hair,0,2.12,-.035);
+ for(let side of [-1,1]){let braid=part(new THREE.CapsuleGeometry(.075,.68,5,8),hair,side*.29,1.74,-.04);braid.rotation.z=side*.11;for(let k=0;k<3;k++)part(new THREE.SphereGeometry(.065,8,8),woven,side*.29,1.62-k*.16,.02)}
+ // Saia/túnica e faixa tecida com grafismos em zigue-zague
+ part(new THREE.CylinderGeometry(.29,.43,.43,12),fabric,0,.72,0);
+ let belt=part(new THREE.CylinderGeometry(.34,.35,.13,12),woven,0,.93,0);
+ for(let i=0;i<10;i++){let a=i*Math.PI/5;let mark=part(new THREE.BoxGeometry(.055,.11,.025),paint,Math.sin(a)*.355,.94,Math.cos(a)*.355);mark.rotation.y=a}
+ // Colar de contas
+ for(let i=0;i<11;i++){let a=Math.PI*.12+i*Math.PI*.76/10;part(new THREE.SphereGeometry(.045,8,8),beads,Math.cos(a)*.27,1.79,Math.sin(a)*.27)}
+ // Braços e pernas articulados a partir das juntas
+ for(let side of [-1,1]){let arm=new THREE.Group();arm.position.set(side*.39,1.57,0);player.add(arm);part(new THREE.CapsuleGeometry(.105,.44,5,8),skin,0,-.25,0,arm);part(new THREE.TorusGeometry(.115,.035,6,12),woven,0,-.44,0,arm);rig[side<0?'la':'ra']=arm;
+ let leg=new THREE.Group();leg.position.set(side*.17,.53,0);player.add(leg);part(new THREE.CapsuleGeometry(.12,.42,5,8),skin,0,-.25,0,leg);rig[side<0?'ll':'rl']=leg}
+ // Faixa de cabeça e pequenos grafismos de pintura facial (sem cocar genérico)
+ part(new THREE.TorusGeometry(.325,.045,6,24),woven,0,2.08,0).rotation.x=Math.PI/2;
+ for(let side of [-1,1]){let stripe=part(new THREE.BoxGeometry(.09,.035,.018),paint,side*.19,1.99,.275);stripe.rotation.z=side*.3}
+ rig.torsoMark=part(new THREE.BoxGeometry(.22,.24,.018),paint,0,1.33,.315);rig.torsoMark.rotation.z=.78;
+ // Armas e ferramentas de aventura, diferentes para cada guardiã
+ if(hero==='Jupira'){rig.weapon=part(new THREE.CylinderGeometry(.025,.04,1.15,7),bark,.52,1.3,.05);rig.weapon.rotation.z=-.45;part(new THREE.TorusGeometry(.22,.025,6,18),woven,.53,1.85,.05)}
+ else {rig.weapon=part(new THREE.CylinderGeometry(.035,.045,1.45,7),bark,.5,1.25,.05);rig.weapon.rotation.z=-.18;part(new THREE.ConeGeometry(.09,.22,7),woven,.5,2.02,.05)}
+}
+buildHero();player.position.set(0,0,15);
+// Seal crystals
+let seals=[];for(let [x,z] of [[-2.6,3],[2.8,-10],[-2.5,-24]]){let g=new THREE.Group();let ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.08,8,24),gold);ring.rotation.x=Math.PI/2;g.add(ring);let gem=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xffd66f,emissive:0x9c5b14,emissiveIntensity:1.5}));gem.position.y=.55;g.add(gem);g.position.set(x,.1,z);scene.add(g);seals.push({g,active:true})}
+// Obstáculos variados: troncos para saltar, espinheiros, pedra rolante e cipó oscilante.
+let obstacles=[],movingHazards=[];function obstacle(x,z,r,type,mesh=null){obstacles.push({x,z,r,type,mesh})}
+function log(x,z){let o=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,3.4,12),bark);o.rotation.z=Math.PI/2;o.position.set(x,.36,z);o.castShadow=true;scene.add(o);obstacle(x,z,1.25,'jump',o)}
+function thorn(x,z){let g=new THREE.Group();for(let i=0;i<12;i++){let p=new THREE.Mesh(new THREE.ConeGeometry(.16,.62,5),mat(0x8d7045));p.position.set((Math.random()-.5)*1.9,.28,(Math.random()-.5)*1.45);g.add(p)}g.position.set(x,0,z);scene.add(g);obstacle(x,z,1.35,'damage',g)}
+function boulder(x,z){let o=new THREE.Mesh(new THREE.DodecahedronGeometry(.72,1),stone);o.position.set(x,.65,z);o.scale.set(1.2,1,1);o.castShadow=true;scene.add(o);movingHazards.push({mesh:o,baseX:x,z,phase:Math.random()*6,range:3.2,speed:1.25,r:1.05,type:'rolling'})}
+function swingingVine(x,z){let g=new THREE.Group();let rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,3.7,7),mat(0x49613a));rope.position.y=1.85;g.add(rope);let weight=new THREE.Mesh(new THREE.SphereGeometry(.42,10,9),bark);weight.position.y=.05;g.add(weight);g.position.set(x,3.6,z);scene.add(g);movingHazards.push({mesh:g,baseX:x,z,phase:Math.random()*6,range:.65,speed:1.55,r:1.05,type:'swing'})}
+log(1.8,0);thorn(-2.6,-6);boulder(2.3,-15);swingingVine(-1.8,-21);thorn(2.6,-26);
+// Inimigos com papéis diferentes: patrulheiro, atirador e comandante.
+let enemies=[],enemyShots=[];
+function makeEnemy(x,z,type='guard'){let g=new THREE.Group(),boss=type==='chief',ranged=type==='slinger';let armor=mat(boss?0x292b25:ranged?0x514235:0x4d4838),face=mat(0x986f54);let body=new THREE.Mesh(new THREE.CapsuleGeometry(boss?.44:.29,boss?.85:.62,6,9),armor);body.position.y=boss?1.2:1;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(boss?.33:.24,14,12),face);head.position.y=boss?2.05:1.72;g.add(head);let hood=new THREE.Mesh(new THREE.ConeGeometry(boss?.5:.36,.55,7),mat(boss?0x241f1b:0x34312b));hood.position.y=boss?2.42:2.05;g.add(hood);
+ let weapon=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,boss?1.7:1.15,7),bark);weapon.position.set(.42,1.1,0);weapon.rotation.z=.55;g.add(weapon);
+  if(boss){let cloak=new THREE.Mesh(new THREE.ConeGeometry(.72,1.45,8),mat(0x4b3325));cloak.position.set(0,.9,-.28);cloak.rotation.x=Math.PI;g.add(cloak);let brim=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.09,12),mat(0x24231f));brim.position.y=2.38;g.add(brim);let hat=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.48,10),mat(0x24231f));hat.position.y=2.63;g.add(hat)}
+ let back=new THREE.Mesh(new THREE.BoxGeometry(.32,.5,.12),mat(0x756044));back.position.set(0,1.1,-.3);g.add(back);
+ let barBg=new THREE.Mesh(new THREE.PlaneGeometry(boss?1.25:.8,.09),mat(0x392723));barBg.position.y=boss?2.85:2.35;g.add(barBg);let bar=new THREE.Mesh(new THREE.PlaneGeometry(boss?1.18:.73,.055),mat(0xc65a45));bar.position.set(0,boss?2.85:2.35,.012);g.add(bar);
+ g.position.set(x,0,z);scene.add(g);let e={g,x,z,type,boss,ranged,hp:boss?12:ranged?4:3,max:boss?12:ranged?4:3,phase:Math.random()*6,range:boss?1.1:2.25,bar,wind:0,cooldown:1.5+Math.random(),charge:0,hitFlash:0};enemies.push(e);return e}
+makeEnemy(-1.8,-3,'guard');makeEnemy(1.8,-14,'slinger');makeEnemy(-1.8,-26,'guard');let boss=makeEnemy(0,-34,'chief');
+function shootEnemy(e,kind='seed'){let start=new THREE.Vector3(e.g.position.x,1.25,e.g.position.z);let target=new THREE.Vector3(player.position.x,1,player.position.z);let dir=target.sub(start).normalize();let orb=new THREE.Mesh(new THREE.SphereGeometry(kind==='boss'?.23:.16,10,10),new THREE.MeshStandardMaterial({color:kind==='boss'?0xffa34a:0x9ddc76,emissive:kind==='boss'?0xa7430e:0x315c1c,emissiveIntensity:1.2}));orb.position.copy(start);scene.add(orb);enemyShots.push({mesh:orb,velocity:dir.multiplyScalar(kind==='boss'?6.2:5.2),life:5,damage:kind==='boss'?18:11})}
+// Captive Saci cage
+let cage=new THREE.Group();
+const cageBase=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,16),mat(0x4c3828));cageBase.position.y=.08;cage.add(cageBase);
+for(let i=0;i<10;i++){let a=i*Math.PI/5,p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,2.55,8),mat(0x55412d));p.position.set(Math.cos(a)*.86,1.28,Math.sin(a)*.86);p.castShadow=true;cage.add(p)}
+let top=new THREE.Mesh(new THREE.TorusGeometry(.88,.09,8,24),gold);top.position.y=2.55;cage.add(top);
+let lock=new THREE.Mesh(new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:0xffc94e,emissive:0x9b4e0b,emissiveIntensity:1.7}));lock.position.set(0,1.25,.9);cage.add(lock);
+cage.position.set(0,0,-39);scene.add(cage);
+let saci=new THREE.Group(),sbody=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.55,4,8),mat(0xb33b32));sbody.position.y=1;saci.add(sbody);let shead=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0x986444));shead.position.y=1.72;saci.add(shead);let cap=new THREE.Mesh(new THREE.ConeGeometry(.32,.5,8),mat(0xb33b32));cap.position.y=2.08;saci.add(cap);
+let saciLeg1=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.3,4,7),mat(0x986444));saciLeg1.position.set(-.13,.45,0);saci.add(saciLeg1);
+let saciLeg2=saciLeg1.clone();saciLeg2.position.x=.13;saci.add(saciLeg2);
+saci.position.set(0,0,-39);scene.add(saci);
+let keys={},hp=100,sealCount=0,started=false,won=false,vy=0,grounded=true,attackCd=0,dodgeCd=0,specialCd=0,invuln=0,toastTimer,velocity=new THREE.Vector3(),walk=0,attackAnim=0,landSquash=0,dashTime=0;
+let jumpPressed=false,dodgePressed=false;
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(!keys[k]&&e.code==='Space')jumpPressed=true;if(!keys[k]&&(k==='shift'))dodgePressed=true;keys[k]=true;if(e.code==='Space')e.preventDefault();if(!started||won)return;if(k==='j')attack();if(k==='k')special();if(k==='e')rescue()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelector('#attackBtn').addEventListener('click',attack);
+document.querySelector('#skillBtn').addEventListener('click',special);
+document.querySelector('#rescueBtn').addEventListener('click',rescue);
+
+function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
+function updateHud(){document.querySelector('#hpText').textContent=Math.max(0,Math.round(hp));document.querySelector('#hp').style.width=Math.max(0,hp)+'%';document.querySelector('#sealText').textContent=sealCount+'/3';document.querySelector('#enemyText').textContent=enemies.filter(e=>e.hp>0).length}
+function damageEnemy(e,n){if(e.hp<=0)return;e.hp=Math.max(0,e.hp-n);e.bar.scale.x=Math.max(.001,e.hp/e.max);e.g.position.x+=Math.sign(e.g.position.x-player.position.x||1)*.13;if(e.hp<=0){scene.remove(e.g);toast(e.boss?'Caçador derrotado! A prisão está desprotegida.':'Invasor derrotado!');}updateHud()}
+function attack(){
+ if(!started||attackCd>0)return;
+ attackCd=.48;attackAnim=.42;
+ let targets=enemies.filter(e=>e.hp>0&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<8.2)
+   .sort((a,b)=>Math.hypot(a.g.position.x-player.position.x,a.g.position.z-player.position.z)-Math.hypot(b.g.position.x-player.position.x,b.g.position.z-player.position.z));
+ // O golpe tem assistência de mira: acerta o inimigo mais próximo mesmo sem alinhamento perfeito.
+ if(targets.length){
+  const target=targets[0],damage=target.boss?2.4:(hero==='Jupira'?3:2.7);
+  damageEnemy(target,damage);
+  let flash=new THREE.Mesh(new THREE.TorusGeometry(1.05,.11,8,24),new THREE.MeshBasicMaterial({color:hero==='Jupira'?0xd9f28a:0x8ce5bd,transparent:true,opacity:.95}));
+  flash.rotation.x=Math.PI/2;flash.position.set(target.g.position.x,.8,target.g.position.z);scene.add(flash);
+  let born=clock.elapsedTime;slashEffects.push({mesh:flash,born});
+  toast(target.hp<=0?(target.boss?'Caçador derrotado!':'Invasor derrotado!'):'Acertou! Continue atacando.');
+ }else toast('Nenhum inimigo ao alcance. Avance pela trilha: os capangas vão perseguir você.');
+}
+function special(){if(specialCd>0)return;specialCd=hero==='Jupira'?5.5:7;if(hero==='Jupira'){let dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));velocity.addScaledVector(dir,9);dashTime=.28;invuln=.35;for(let e of enemies)if(e.hp>0&&player.position.distanceTo(new THREE.Vector3(e.g.position.x,0,e.g.position.z))<3)damageEnemy(e,2);toast('Jupira: investida veloz!')}else{for(let e of enemies)if(e.hp>0&&player.position.distanceTo(new THREE.Vector3(e.g.position.x,0,e.g.position.z))<6)damageEnemy(e,2.6);toast('Arani: pulso da mata!') }}
+function rescue(){if(player.position.distanceTo(new THREE.Vector3(0,0,-39))<5.2){if(sealCount===3&&boss.hp<=0){won=true;cage.visible=false;saci.position.x=1.15;saci.position.z=-39;saci.rotation.y=Math.PI/2;toast('Saci libertado! Você salvou uma entidade do folclore.');document.querySelector('#prompt').textContent='RESGATE CONCLUÍDO — O SACI ESTÁ LIVRE!'}else{let faltam=3-sealCount;toast((faltam>0?'Ainda faltam '+faltam+' selo(s). ':'')+(boss.hp>0?'Derrote o Caçador para abrir a prisão.':''))}}else toast('Aproxime-se da gaiola do Saci.');}
+document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.choices button').forEach(x=>x.classList.remove('active'));b.classList.add('active');hero=b.dataset.hero;document.querySelector('#heroName').textContent=hero;buildHero()});
+document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#start').style.display='none';document.querySelector('#hud').hidden=false;document.querySelector('#combatButtons').hidden=false;toast('Sua missão é libertar o Saci. Avance pela trilha e enfrente os invasores!')};
+function updateEnemies(dt,t){
+ for(let e of enemies){if(e.hp<=0)continue;e.cooldown-=dt;let dist=player.position.distanceTo(new THREE.Vector3(e.g.position.x,0,e.g.position.z));
+  if(e.type==='guard'){e.phase+=dt*.9;let patrol=e.x+Math.sin(e.phase)*e.range;if(dist<15){let dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,len=Math.hypot(dx,dz)||1;e.g.position.x+=(dx/len)*dt*1.65;e.g.position.z+=(dz/len)*dt*1.65}else e.g.position.x=patrol;e.g.rotation.y=Math.atan2(player.position.x-e.g.position.x,player.position.z-e.g.position.z);if(dist<1.7&&e.cooldown<=0){e.wind=.45;e.cooldown=1.9}}
+  else if(e.type==='slinger'){if(dist>7&&dist<22){let dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,len=Math.hypot(dx,dz)||1;e.g.position.x+=(dx/len)*dt*.8;e.g.position.z+=(dz/len)*dt*.8}e.g.rotation.y=Math.atan2(player.position.x-e.g.position.x,player.position.z-e.g.position.z);if(dist<15&&e.cooldown<=0){e.wind=.55;e.cooldown=2.4}}
+  else {if(dist>3.2&&dist<20){let dx=player.position.x-e.g.position.x,dz=player.position.z-e.g.position.z,len=Math.hypot(dx,dz)||1;e.g.position.x+=(dx/len)*dt*1.15;e.g.position.z+=(dz/len)*dt*1.15}e.g.rotation.y=Math.atan2(player.position.x-e.g.position.x,player.position.z-e.g.position.z);if(dist<12&&e.cooldown<=0){e.wind=.72;e.cooldown=2.8}}
+  if(e.wind>0){e.wind-=dt;e.g.scale.setScalar(1+Math.sin(t*35)*.07);if(e.wind<=0){e.g.scale.setScalar(1);if(e.type==='slinger')shootEnemy(e);else if(e.type==='chief'){shootEnemy(e,'boss');shootEnemy(e,'boss')}else if(dist<2.2&&invuln<=0){hp-=12;invuln=1;toast('Golpe do capanga! Esquive com Shift.');updateHud()}}}else e.g.scale.setScalar(1);
+ }
+}
+function updateHazards(dt,t){for(let h of movingHazards){if(h.type==='rolling'){h.mesh.position.x=h.baseX+Math.sin(t*h.speed+h.phase)*h.range;h.mesh.rotation.z+=dt*2.3}else if(h.type==='swing'){h.mesh.rotation.z=Math.sin(t*h.speed+h.phase)*h.range}}
+ for(let h of movingHazards){let x=h.mesh.position.x,z=h.z;let d=Math.hypot(player.position.x-x,player.position.z-z);if(d<h.r&&player.position.y<.95&&invuln<=0){hp-=h.type==='rolling'?15:10;invuln=.9;toast(h.type==='rolling'?'Pedra rolante atingiu você!':'Cuidado com o cipó oscilante!');updateHud()}}
+}
+function updateShots(dt){for(let shot of enemyShots){shot.mesh.position.addScaledVector(shot.velocity,dt);shot.life-=dt;let d=shot.mesh.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z));if(d<.72&&invuln<=0){hp-=shot.damage;invuln=1;shot.life=0;toast('Projétil inimigo! Esquive ou se proteja atrás dos obstáculos.');updateHud()}}enemyShots=enemyShots.filter(s=>{if(s.life<=0){scene.remove(s.mesh);return false}return true})}
+let slashEffects=[];let clock=new THREE.Clock();
+function smoothDamp(current,target,lambda,dt){return THREE.MathUtils.lerp(current,target,1-Math.exp(-lambda*dt))}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;attackCd=Math.max(0,attackCd-dt);dodgeCd=Math.max(0,dodgeCd-dt);specialCd=Math.max(0,specialCd-dt);invuln=Math.max(0,invuln-dt);attackAnim=Math.max(0,attackAnim-dt);landSquash=Math.max(0,landSquash-dt*3);
+ for(let s of seals)if(s.active){s.g.rotation.y+=dt;s.g.children[1].position.y=.55+Math.sin(t*3)*.13}
+ updateHazards(dt,t);slashEffects=slashEffects.filter(s=>{let age=t-s.born;s.mesh.scale.setScalar(1+age*1.5);s.mesh.material.opacity=Math.max(0,1-age*2.5);if(age>.42){scene.remove(s.mesh);return false}return true});if(started&&!won){
+  // Aceleração e desaceleração graduais deixam o controle menos rígido.
+  let ix=0,iz=0;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;let inputLen=Math.hypot(ix,iz);if(inputLen>1){ix/=inputLen;iz/=inputLen}
+  const maxSpeed=hero==='Jupira'?6.3:5.7,accel=inputLen>0?13:8.5;let targetX=ix*maxSpeed,targetZ=iz*maxSpeed;velocity.x=smoothDamp(velocity.x,targetX,accel,dt);velocity.z=smoothDamp(velocity.z,targetZ,accel,dt);
+  if(dodgePressed&&dodgeCd<=0&&inputLen>0){let d=new THREE.Vector3(ix,0,iz).normalize();velocity.addScaledVector(d,hero==='Jupira'?8:6.8);dodgeCd=1.05;invuln=.38;dashTime=.22;}
+  dodgePressed=false; if(dashTime>0)dashTime-=dt;
+  player.position.x+=velocity.x*dt;player.position.z+=velocity.z*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-9,9);player.position.z=THREE.MathUtils.clamp(player.position.z,-42,17);
+  let speedNow=Math.hypot(velocity.x,velocity.z),moving=speedNow>.25;
+  if(moving){let targetRot=Math.atan2(velocity.x,velocity.z),delta=((targetRot-player.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;player.rotation.y+=delta*Math.min(1,dt*10);walk+=dt*(7+speedNow*1.15)}
+  else walk+=dt*1.7;
+  const gait=Math.min(1,speedNow/maxSpeed),swing=Math.sin(walk)*.58*gait;
+  rig.la.rotation.x=smoothDamp(rig.la.rotation.x,swing-(attackAnim>0?1.5:0),13,dt);rig.ra.rotation.x=smoothDamp(rig.ra.rotation.x,-swing+(attackAnim>0?-.7:0),13,dt);rig.ll.rotation.x=smoothDamp(rig.ll.rotation.x,-swing,14,dt);rig.rl.rotation.x=smoothDamp(rig.rl.rotation.x,swing,14,dt);
+  rig.torso.rotation.z=smoothDamp(rig.torso.rotation.z,-velocity.x*.035,7,dt);rig.torso.position.y=1.26+Math.sin(walk*2)*.025*gait+(grounded?0:Math.sin(t*12)*.025);
+  rig.head.rotation.z=smoothDamp(rig.head.rotation.z,velocity.x*.018,6,dt);player.position.y=grounded?Math.abs(Math.sin(walk*2))*.025*gait:player.position.y;
+  if(jumpPressed&&grounded){vy=hero==='Arani'?9.2:8;grounded=false;landSquash=0}jumpPressed=false;
+  if(!grounded){let prevY=player.position.y;vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;grounded=true;landSquash=.12}}
+  // Agachamento leve ao aterrissar
+  let squash=landSquash>0?1-Math.min(.12,landSquash)*.7:1;rig.torso.scale.y=smoothDamp(rig.torso.scale.y,squash,16,dt);
+  for(let s of seals)if(s.active&&player.position.distanceTo(new THREE.Vector3(s.g.position.x,0,s.g.position.z))<1.35){s.active=false;scene.remove(s.g);sealCount++;toast('Selo mágico desfeito! A prisão está mais fraca.');updateHud()}
+  for(let o of obstacles){let d=Math.hypot(player.position.x-o.x,player.position.z-o.z);if(d<o.r&&player.position.y<.78){if(o.type==='damage'&&invuln<=0){hp-=12;invuln=.85;toast('Espinheiros! Salte para atravessar sem se ferir.');updateHud()}let a=Math.atan2(player.position.x-o.x,player.position.z-o.z);player.position.x=o.x+Math.sin(a)*o.r;player.position.z=o.z+Math.cos(a)*o.r}}
+  updateEnemies(dt,t);updateShots(dt);
+  if(hp<=0){hp=100;player.position.set(0,0,15);velocity.set(0,0,0);toast('Você recuou para o início da trilha. Tente outra estratégia.');updateHud()}
+ }
+ let target=new THREE.Vector3(player.position.x,player.position.y+5.4,player.position.z+8.6);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.position.x,1.15,player.position.z-2.1);
+ document.querySelector('#prompt').style.display=started&&!won&&player.position.distanceTo(new THREE.Vector3(0,0,-39))<5.2?'block':'none';renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
